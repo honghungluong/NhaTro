@@ -52,6 +52,7 @@ import {
 
 // Default App-wide default settings
 const DEFAULT_SETTINGS: HouseSettings = {
+  defaultRentalFee: 1900000,
   defaultElectricityPrice: 3500,
   defaultWaterPricePerM3: 15000,
   defaultWaterPricePerPerson: 50000,
@@ -79,7 +80,26 @@ export default function App() {
     const saved = localStorage.getItem('rental_rooms_data');
     if (saved) {
       try {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        // Automatically migrate any room loaded with old default values to 1,900,000 VND
+        const oldRentals = [2500000, 2800000, 3000000, 2600000];
+        let migrated = false;
+        const updated = parsed.map((room: Room) => {
+          if (oldRentals.includes(room.rentalFee)) {
+            migrated = true;
+            const updatedRoom = { ...room, rentalFee: 1900000 };
+            if (updatedRoom.isCalculated) {
+              updatedRoom.totalBill = calculateRoomBill(updatedRoom).totalCost;
+            }
+            return updatedRoom;
+          }
+          return room;
+        });
+        if (migrated) {
+          localStorage.setItem('rental_rooms_data', JSON.stringify(updated));
+          return updated;
+        }
+        return parsed;
       } catch (e) {
         console.error('Error parsing rooms from localStorage', e);
       }
@@ -91,7 +111,11 @@ export default function App() {
     const saved = localStorage.getItem('rental_house_settings');
     if (saved) {
       try {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        if (parsed.defaultRentalFee === undefined) {
+          parsed.defaultRentalFee = 1900000;
+        }
+        return parsed;
       } catch (e) {
         console.error('Error parsing settings from localStorage', e);
       }
@@ -310,15 +334,24 @@ export default function App() {
   const handleApplySettings = (newSettings: HouseSettings) => {
     setSettings(newSettings);
     
-    // Auto-update price constants in all rooms
-    const nextRooms = rooms.map(room => ({
-      ...room,
-      electricityPrice: newSettings.defaultElectricityPrice,
-      waterPricePerM3: newSettings.defaultWaterPricePerM3,
-      waterPricePerPerson: newSettings.defaultWaterPricePerPerson,
-      wifiFee: newSettings.defaultWifiFee,
-      garbageFee: newSettings.defaultGarbageFee
-    }));
+    // Auto-update price constants and default rent fee in all rooms
+    const nextRooms = rooms.map(room => {
+      const updated = {
+        ...room,
+        rentalFee: newSettings.defaultRentalFee,
+        electricityPrice: newSettings.defaultElectricityPrice,
+        waterPricePerM3: newSettings.defaultWaterPricePerM3,
+        waterPricePerPerson: newSettings.defaultWaterPricePerPerson,
+        wifiFee: newSettings.defaultWifiFee,
+        garbageFee: newSettings.defaultGarbageFee
+      };
+      
+      // Keep calculated total outstanding bills correctly adjusted with the new pricing
+      if (updated.isCalculated) {
+        updated.totalBill = calculateRoomBill(updated).totalCost;
+      }
+      return updated;
+    });
     
     setRooms(nextRooms);
     setShowSettingsModal(false);
@@ -1029,6 +1062,7 @@ interface SettingsFormProps {
 }
 
 function SettingsForm({ initialSettings, onSave, onCancel }: SettingsFormProps) {
+  const [rentDefault, setRentDefault] = useState(initialSettings.defaultRentalFee || 1900000);
   const [elecDefault, setElecDefault] = useState(initialSettings.defaultElectricityPrice);
   const [waterDefault, setWaterDefault] = useState(initialSettings.defaultWaterPricePerM3);
   const [waterPaxDefault, setWaterPaxDefault] = useState(initialSettings.defaultWaterPricePerPerson);
@@ -1038,6 +1072,7 @@ function SettingsForm({ initialSettings, onSave, onCancel }: SettingsFormProps) 
   const handleFormSave = (e: React.FormEvent) => {
     e.preventDefault();
     onSave({
+      defaultRentalFee: rentDefault,
       defaultElectricityPrice: elecDefault,
       defaultWaterPricePerM3: waterDefault,
       defaultWaterPricePerPerson: waterPaxDefault,
@@ -1050,6 +1085,18 @@ function SettingsForm({ initialSettings, onSave, onCancel }: SettingsFormProps) 
     <form onSubmit={handleFormSave} className="space-y-4 text-slate-700 text-xs">
       
       <div className="space-y-3">
+        <div>
+          <label className="block font-bold text-slate-500 uppercase tracking-wider mb-1">
+            💵 Giá thuê phòng mặc định (VNĐ/tháng)
+          </label>
+          <input
+            type="number"
+            value={rentDefault}
+            onChange={(e) => setRentDefault(Math.max(0, parseInt(e.target.value) || 0))}
+            className="w-full px-3 py-2 border rounded-xl font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50/50"
+          />
+        </div>
+
         <div>
           <label className="block font-bold text-slate-500 uppercase tracking-wider mb-1">
             ⚡ Đơn giá điện mặc định (VNĐ/kWh)

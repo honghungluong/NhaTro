@@ -87,7 +87,7 @@ export function getInitialRooms(): Room[] {
       name: 'Phòng 101',
       tenantName: 'Nguyễn Văn An',
       status: 'Occupied',
-      rentalFee: 2500000,
+      rentalFee: 1900000,
       
       electricityOld: 2120,
       electricityNew: 2245,
@@ -108,14 +108,14 @@ export function getInitialRooms(): Room[] {
       billMonth: currentMonth,
       isPaid: true,
       isCalculated: true,
-      totalBill: 3122500, // Calculated correctly beforehand to display rich data
+      totalBill: 2597500, // Precalculated total bill with 1,900,000 rent
     },
     {
       id: 102,
       name: 'Phòng 102',
       tenantName: 'Trần Thị Bình',
       status: 'Occupied',
-      rentalFee: 2800000,
+      rentalFee: 1900000,
 
       electricityOld: 1850,
       electricityNew: 1990,
@@ -136,14 +136,14 @@ export function getInitialRooms(): Room[] {
       billMonth: currentMonth,
       isPaid: false,
       isCalculated: true,
-      totalBill: 3620000,
+      totalBill: 2720000, // Precalculated total bill with 1,900,000 rent
     },
     {
       id: 103,
       name: 'Phòng 103',
       tenantName: '',
       status: 'Empty',
-      rentalFee: 2500000,
+      rentalFee: 1900000,
 
       electricityOld: 980,
       electricityNew: 980,
@@ -171,7 +171,7 @@ export function getInitialRooms(): Room[] {
       name: 'Phòng 104',
       tenantName: 'Lê Hoàng Cường',
       status: 'Occupied',
-      rentalFee: 3000000,
+      rentalFee: 1900000,
 
       electricityOld: 3410,
       electricityNew: 3560,
@@ -192,14 +192,14 @@ export function getInitialRooms(): Room[] {
       billMonth: currentMonth,
       isPaid: false,
       isCalculated: true,
-      totalBill: 3830000,
+      totalBill: 2730000, // Precalculated total bill with 1,900,000 rent
     },
     {
       id: 105,
       name: 'Phòng 105',
       tenantName: 'Phạm Minh Duy',
       status: 'Occupied',
-      rentalFee: 2600000,
+      rentalFee: 1900000,
 
       electricityOld: 1520,
       electricityNew: 1615,
@@ -220,7 +220,7 @@ export function getInitialRooms(): Room[] {
       billMonth: currentMonth,
       isPaid: false,
       isCalculated: true,
-      totalBill: 3162500,
+      totalBill: 2462500, // Precalculated total bill with 1,900,000 rent
     },
   ];
 }

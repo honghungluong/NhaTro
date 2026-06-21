@@ -39,6 +39,7 @@ export interface Room {
 }
 
 export interface HouseSettings {
+  defaultRentalFee: number;
   defaultElectricityPrice: number;
   defaultWaterPricePerM3: number;
   defaultWaterPricePerPerson: number;
